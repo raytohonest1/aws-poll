@@ -1,7 +1,11 @@
 <?php
-$db_host = 'localhost';
-$db_user = 'root';
-$db_pass = 'X59/yNg/K6DA';
+// DB 접속 정보는 db_config.php에서 로드 (GitHub 제외 파일)
+$cfg = file_exists(__DIR__ . '/db_config.php')
+    ? require __DIR__ . '/db_config.php'
+    : ['host'=>'localhost','user'=>'root','pass'=>'','name'=>''];
+$db_host = $cfg['host'];
+$db_user = $cfg['user'];
+$db_pass = $cfg['pass'];
 
 try {
     $pdo = new PDO("mysql:host=$db_host", $db_user, $db_pass);

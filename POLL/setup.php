@@ -1,7 +1,8 @@
 <?php
-$db_host = 'localhost';
-$db_user = 'root';
-$db_pass = 'X59/yNg/K6DA';
+require_once __DIR__ . '/config.php';
+$db_host = DB_HOST;
+$db_user = DB_USER;
+$db_pass = DB_PASS;
 
 try {
     $pdo = new PDO("mysql:host=$db_host;charset=utf8mb4", $db_user, $db_pass);

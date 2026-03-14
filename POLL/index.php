@@ -1,8 +1,9 @@
 <?php
-$db_host = 'localhost';
-$db_user = 'root';
-$db_pass = 'X59/yNg/K6DA';
-$db_name = 'POLL';
+require_once __DIR__ . '/config.php';
+$db_host = DB_HOST;
+$db_user = DB_USER;
+$db_pass = DB_PASS;
+$db_name = DB_NAME;
 
 $error   = '';
 $success = false;
