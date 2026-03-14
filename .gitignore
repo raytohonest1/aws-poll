@@ -1,0 +1,22 @@
+# SSH Keys - 절대 커밋하지 않음
+*.pem
+*.key
+*.ppk
+
+# 백업/압축 파일
+*.tar.gz
+*.zip
+*.bak
+
+# 시스템 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 에디터
+.vscode/
+.idea/
+
+# 환경 설정 (DB 비밀번호 등)
+.env
+config.local.php
