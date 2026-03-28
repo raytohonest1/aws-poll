@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /c/aws -type f \\\\\\(-name *.py -o -name *.php \\\\\\))",
+      "Bash(grep -r \"flask\\\\|fastapi\\\\|django\\\\|http.server\\\\|dev\\\\|start\\\\|serve\" /c/aws --include=*.py --include=*.toml --include=*.txt --include=*.yml --include=*.yaml)",
+      "Bash(find /c/aws -type f \\\\\\(-name *.md \\\\\\))",
+      "Bash(xargs grep:*)",
+      "Bash(grep -r \"python\\\\|server\\\\|8000\\\\|3000\\\\|5000\\\\|port\" /c/aws --include=*.json --include=*.yaml --include=*.yml)",
+      "Bash(grep -r \"app\\\\|serve\\\\|listen\\\\|http\\\\|bottle\\\\|tornado\\\\|pyramid\" /c/aws --include=*.py)",
+      "Bash(ls -la /c/aws/*.html /c/aws/*.php /c/aws/*.py)"
+    ]
+  }
+}

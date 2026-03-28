@@ -1,141 +1,206 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello World</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #6366f1;
-            --success: #10b981;
-            --bg: #030712;
-            --text: #f9fafb;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hello World</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --secondary: #a855f7;
+      --accent: #22d3ee;
+      --bg: #030712;
+      --surface: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --text: #f9fafb;
+      --text-dim: #9ca3af;
+      --success: #10b981;
+    }
 
-        body {
-            font-family: 'Outfit', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;
-            overflow: hidden;
-            background: radial-gradient(circle at center, #1e1b4b 0%, #030712 100%);
-        }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        .container {
-            text-align: center;
-            animation: fadeIn 1.5s ease-out;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1.5rem;
-        }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow-x: hidden;
+    }
 
-        .status-header {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 0.5rem;
-        }
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 60% 40%, rgba(99,102,241,0.12) 0%, transparent 50%),
+                  radial-gradient(ellipse at 30% 70%, rgba(168,85,247,0.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
 
-        .check-icon {
-            width: 64px;
-            height: 64px;
-            color: var(--success);
-            filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.4));
-            animation: checkPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
+    .container {
+      max-width: 680px;
+      width: 100%;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+    }
 
-        h1 {
-            font-size: 5rem;
-            font-weight: 800;
-            background: linear-gradient(to right, #818cf8, #c084fc, #22d3ee);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin: 0;
-            letter-spacing: -0.05em;
-        }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
 
-        .status-badge {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.2);
-            padding: 0.5rem 1.2rem;
-            border-radius: 2rem;
-            color: var(--success);
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            font-size: 0.9rem;
-        }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.25);
+      color: var(--success);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
 
-        p {
-            font-size: 1.2rem;
-            color: #9ca3af;
-            margin: 0;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-        }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
 
-        .glow {
-            position: absolute;
-            width: 300px;
-            height: 300px;
-            background: var(--primary);
-            filter: blur(150px);
-            border-radius: 50%;
-            opacity: 0.15;
-            z-index: -1;
-            animation: pulse 8s infinite alternate;
-        }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
+    h1 {
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+    }
 
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-dim);
+      font-weight: 300;
+      margin-bottom: 0.75rem;
+    }
 
-        @keyframes checkPop {
-            0% { transform: scale(0) rotate(-20deg); opacity: 0; }
-            100% { transform: scale(1) rotate(0); opacity: 1; }
-        }
+    .time {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      margin-bottom: 3rem;
+      font-weight: 400;
+    }
 
-        @keyframes pulse {
-            from {
-                transform: scale(1);
-            }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
 
-            to {
-                transform: scale(1.5);
-            }
-        }
-    </style>
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-decoration: none;
+      color: var(--text);
+      backdrop-filter: blur(20px);
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(99,102,241,0.4);
+      background: rgba(99,102,241,0.08);
+    }
+
+    .card-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      font-weight: 300;
+    }
+
+    footer {
+      margin-top: 3rem;
+      font-size: 0.8rem;
+      color: rgba(156,163,175,0.5);
+    }
+  </style>
 </head>
-
 <body>
-    <div class="glow"></div>
-    <div class="container">
-        <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-        </svg>
-        <h1>Hello World</h1>
-        <div class="status-badge">
-            <span style="width: 8px; height: 8px; background: var(--success); border-radius: 50%;"></span>
-            SYSTEM OPERATIONAL
-        </div>
-        <p>Deployment Successful</p>
+  <div class="container">
+    <div class="badge">
+      <span class="dot"></span>
+      AWS Lightsail 배포 완료
     </div>
+
+    <h1>Hello, World!</h1>
+    <p class="subtitle">서버가 정상적으로 실행 중입니다.</p>
+    <p class="time" id="time"></p>
+
+    <div class="cards">
+      <a href="POLL/" class="card">
+        <span class="card-icon">📋</span>
+        <span class="card-title">설문조사</span>
+        <span class="card-desc">방문자 피드백 수집</span>
+      </a>
+      <a href="DB/" class="card">
+        <span class="card-icon">🗄️</span>
+        <span class="card-title">DB Navigator</span>
+        <span class="card-desc">데이터베이스 관리</span>
+      </a>
+      <a href="PDFModi/" class="card">
+        <span class="card-icon">📑</span>
+        <span class="card-title">PDF Modifier</span>
+        <span class="card-desc">이미지/PDF 편집 및 병합</span>
+      </a>
+    </div>
+  </div>
+
+  <footer>© 2025 AWS Lightsail</footer>
+
+  <script>
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('time').textContent =
+        now.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+  </script>
 </body>
 </html>
