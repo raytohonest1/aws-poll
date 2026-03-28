@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deepfake Detector</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2e3147;
+      --accent: #6c63ff;
+      --accent2: #ff5c8d;
+      --text: #e2e4f0;
+      --muted: #7a7f9a;
+      --real: #3dd68c;
+      --fake: #ff5c8d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+
+    header {
+      padding: 1.2rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 1rem;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: .03em; }
+    header span.badge {
+      font-size: .7rem; background: var(--accent); color: #fff;
+      padding: .2rem .5rem; border-radius: 4px;
+    }
+
+    #demo-banner {
+      display: none;
+      background: #3a2a00; border-left: 4px solid #f0a500;
+      padding: .7rem 1.5rem; font-size: .85rem; color: #f0c060;
+    }
+
+    main { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+
+    /* Drop zone */
+    #dropzone {
+      border: 2px dashed var(--border); border-radius: 16px;
+      padding: 3rem 2rem; text-align: center; cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+    #dropzone.dragover { border-color: var(--accent); background: rgba(108,99,255,.06); }
+    #dropzone svg { width: 48px; opacity: .4; margin-bottom: 1rem; }
+    #dropzone p { color: var(--muted); font-size: .95rem; }
+    #dropzone input[type=file] { display: none; }
+    #dropzone .hint { font-size: .78rem; margin-top: .4rem; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: .4rem; margin: 1.5rem 0 1rem; }
+    .tab {
+      padding: .4rem 1rem; border-radius: 8px; cursor: pointer;
+      font-size: .85rem; color: var(--muted); border: 1px solid transparent;
+      transition: all .15s;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Result panel */
+    #result-section { display: none; }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+    @media(max-width:600px) { .result-grid { grid-template-columns: 1fr; } }
+    .img-card {
+      background: var(--surface); border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .img-card img { width: 100%; display: block; }
+    .img-card .label {
+      padding: .5rem .8rem; font-size: .78rem; color: var(--muted); text-align: center;
+    }
+
+    /* Verdict */
+    .verdict {
+      margin: 1.2rem 0; padding: 1.2rem 1.5rem;
+      background: var(--surface); border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 1.5rem;
+    }
+    .verdict .label-big {
+      font-size: 2rem; font-weight: 800; letter-spacing: .05em;
+    }
+    .verdict .label-big.FAKE { color: var(--fake); }
+    .verdict .label-big.REAL { color: var(--real); }
+    .verdict .prob { font-size: .9rem; color: var(--muted); }
+    .progress-bar {
+      flex: 1; height: 10px; background: var(--border); border-radius: 99px; overflow: hidden;
+    }
+    .progress-bar .fill {
+      height: 100%; border-radius: 99px;
+      transition: width .6s cubic-bezier(.4,0,.2,1);
+    }
+    .fill.FAKE { background: var(--fake); }
+    .fill.REAL { background: var(--real); }
+
+    .meta { font-size: .8rem; color: var(--muted); margin-top: .5rem; }
+
+    /* History */
+    #history-section { margin-top: 2.5rem; }
+    #history-section h2 { font-size: 1rem; color: var(--muted); margin-bottom: .8rem; }
+    #history-list { display: flex; flex-direction: column; gap: .5rem; }
+    .history-item {
+      display: flex; align-items: center; gap: 1rem;
+      background: var(--surface); border-radius: 10px; padding: .6rem .9rem;
+      border: 1px solid var(--border); cursor: pointer; transition: border-color .15s;
+    }
+    .history-item:hover { border-color: var(--accent); }
+    .history-item img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
+    .history-item .info { flex: 1; }
+    .history-item .info .fname { font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+    .history-item .info .prob-small { font-size: .75rem; color: var(--muted); }
+    .history-item .chip {
+      font-size: .75rem; font-weight: 700; padding: .2rem .6rem; border-radius: 6px;
+    }
+    .chip.FAKE { background: rgba(255,92,141,.15); color: var(--fake); }
+    .chip.REAL { background: rgba(61,214,140,.15); color: var(--real); }
+
+    /* Loading */
+    #loading { display: none; text-align: center; padding: 2rem; }
+    .spinner {
+      width: 36px; height: 36px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin .7s linear infinite; margin: 0 auto 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    button.analyze-btn {
+      margin-top: 1rem; width: 100%; padding: .8rem;
+      background: var(--accent); color: #fff; border: none; border-radius: 10px;
+      font-size: 1rem; font-weight: 600; cursor: pointer; transition: opacity .15s;
+    }
+    button.analyze-btn:hover { opacity: .85; }
+    button.analyze-btn:disabled { opacity: .4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Deepfake Detector</h1>
+  <span class="badge">EfficientNet-B4 + GradCAM</span>
+</header>
+
+<div id="demo-banner">
+  ⚠ 데모 모드: fine-tuned 가중치 없이 실행 중입니다. 탐지 결과는 참고용입니다.
+  실제 성능은 <code>backend/weights/deepfake_detector.pth</code> 배치 후 재시작하세요.
+</div>
+
+<main>
+  <!-- Drop zone -->
+  <div id="dropzone">
+    <input type="file" id="fileInput" accept="image/*" multiple />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 10l-4-4-4 4M12 6v10"/>
+    </svg>
+    <p>이미지를 드래그하거나 클릭해 업로드</p>
+    <p class="hint">JPG · PNG · WEBP 지원 · 최대 10개 동시 분석</p>
+  </div>
+  <button class="analyze-btn" id="analyzeBtn" disabled>분석하기</button>
+
+  <!-- Loading -->
+  <div id="loading">
+    <div class="spinner"></div>
+    <p style="color:var(--muted)">분석 중...</p>
+  </div>
+
+  <!-- Result -->
+  <div id="result-section">
+    <div class="verdict">
+      <div>
+        <div class="label-big" id="verdict-label">FAKE</div>
+        <div class="prob" id="verdict-prob"></div>
+      </div>
+      <div class="progress-bar"><div class="fill" id="verdict-bar"></div></div>
+    </div>
+    <div class="meta" id="result-meta"></div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="original">원본</div>
+      <div class="tab" data-tab="face">얼굴 영역</div>
+      <div class="tab" data-tab="gradcam">GradCAM</div>
+    </div>
+    <div class="result-grid">
+      <div class="img-card" id="card-original">
+        <img id="img-original" src="" alt="원본" />
+        <div class="label">원본 이미지</div>
+      </div>
+      <div class="img-card" id="card-face" style="display:none">
+        <img id="img-face" src="" alt="얼굴" />
+        <div class="label">검출된 얼굴</div>
+      </div>
+      <div class="img-card" id="card-gradcam">
+        <img id="img-gradcam" src="" alt="GradCAM" />
+        <div class="label">GradCAM 히트맵</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div id="history-section" style="display:none">
+    <h2>분석 히스토리</h2>
+    <div id="history-list"></div>
+  </div>
+</main>
+
+<script>
+const API = 'http://localhost:8000';
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const analyzeBtn = document.getElementById('analyzeBtn');
+let selectedFiles = [];
+let history = [];
+let currentResult = null;
+
+// 서버 상태 확인 (데모 모드 배너)
+async function checkHealth() {
+  try {
+    const r = await fetch(`${API}/health`);
+    const d = await r.json();
+    if (d.demo_mode) document.getElementById('demo-banner').style.display = 'block';
+  } catch {}
+}
+checkHealth();
+
+// Drop zone
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault(); dropzone.classList.remove('dragover');
+  setFiles([...e.dataTransfer.files].filter(f => f.type.startsWith('image/')));
+});
+fileInput.addEventListener('change', () => setFiles([...fileInput.files]));
+
+function setFiles(files) {
+  selectedFiles = files.slice(0, 10);
+  analyzeBtn.disabled = selectedFiles.length === 0;
+  if (selectedFiles.length > 0) {
+    dropzone.querySelector('p').textContent =
+      `${selectedFiles.length}개 파일 선택됨`;
+  }
+}
+
+analyzeBtn.addEventListener('click', analyze);
+
+async function analyze() {
+  if (selectedFiles.length === 0) return;
+  analyzeBtn.disabled = true;
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('result-section').style.display = 'none';
+
+  try {
+    let data;
+    if (selectedFiles.length === 1) {
+      const fd = new FormData();
+      fd.append('file', selectedFiles[0]);
+      const r = await fetch(`${API}/detect`, { method: 'POST', body: fd });
+      if (!r.ok) throw new Error(await r.text());
+      data = await r.json();
+      showResult(data);
+      addHistory(data);
+    } else {
+      const fd = new FormData();
+      selectedFiles.forEach(f => fd.append('files', f));
+      const r = await fetch(`${API}/detect/batch`, { method: 'POST', body: fd });
+      if (!r.ok) throw new Error(await r.text());
+      const batch = await r.json();
+      // 첫 번째 결과 표시
+      if (batch.results.length > 0 && !batch.results[0].error) {
+        showResult(batch.results[0]);
+        batch.results.forEach(addHistory);
+      }
+    }
+  } catch (err) {
+    alert('오류: ' + err.message);
+  } finally {
+    document.getElementById('loading').style.display = 'none';
+    analyzeBtn.disabled = false;
+  }
+}
+
+function showResult(d) {
+  currentResult = d;
+  document.getElementById('result-section').style.display = 'block';
+
+  const label = d.label;
+  const prob = d.fake_prob;
+
+  document.getElementById('verdict-label').textContent = label;
+  document.getElementById('verdict-label').className = 'label-big ' + label;
+  document.getElementById('verdict-prob').textContent =
+    `딥페이크 확률: ${(prob * 100).toFixed(1)}%`;
+
+  const bar = document.getElementById('verdict-bar');
+  bar.style.width = (prob * 100) + '%';
+  bar.className = 'fill ' + label;
+
+  document.getElementById('result-meta').textContent =
+    `파일: ${d.filename || '-'} | 얼굴 감지: ${d.face_detected ? d.face_count + '개' : '없음 (전체 이미지 분석)'}`
+    + (d.demo_mode ? ' | 데모 모드' : '');
+
+  if (d.original_b64) {
+    document.getElementById('img-original').src = 'data:image/jpeg;base64,' + d.original_b64;
+  }
+  if (d.gradcam_b64) {
+    document.getElementById('img-gradcam').src = 'data:image/png;base64,' + d.gradcam_b64;
+  }
+  activateTab('original');
+}
+
+function addHistory(d) {
+  if (d.error) return;
+  history.unshift(d);
+  renderHistory();
+}
+
+function renderHistory() {
+  if (history.length === 0) return;
+  document.getElementById('history-section').style.display = 'block';
+  const list = document.getElementById('history-list');
+  list.innerHTML = history.slice(0, 10).map((d, i) => `
+    <div class="history-item" onclick="showResult(window._history[${i}])">
+      <img src="data:image/jpeg;base64,${d.original_b64 || ''}" alt="" />
+      <div class="info">
+        <div class="fname">${d.filename || 'image'}</div>
+        <div class="prob-small">딥페이크 확률 ${(d.fake_prob * 100).toFixed(1)}%</div>
+      </div>
+      <span class="chip ${d.label}">${d.label}</span>
+    </div>
+  `).join('');
+  window._history = history;
+}
+
+// 탭 전환
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => activateTab(tab.dataset.tab));
+});
+
+function activateTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.getElementById('card-original').style.display = name === 'original' ? '' : 'none';
+  document.getElementById('card-face').style.display = name === 'face' ? '' : 'none';
+  document.getElementById('card-gradcam').style.display = name === 'gradcam' ? '' : 'none';
+}
+</script>
+</body>
+</html>
